@@ -30,8 +30,9 @@ test.describe("Course catalog", () => {
       "real-world-database-design",
       "real-world-frontend-architecture",
     ]) {
-      const response = await page.goto(`/courses/${slug}`)
-      expect(response?.status()).toBe(404)
+      // loading.tsx hace streaming: el status ya es 200, por eso se valida el contenido.
+      await page.goto(`/courses/${slug}`)
+      await expect(page.getByText("This page could not be found.")).toBeVisible()
     }
   })
 

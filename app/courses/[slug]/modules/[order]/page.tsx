@@ -143,6 +143,7 @@ export default async function ModulePage({ params }: Props) {
         </div>
 
         <ModuleProgressForm
+          key={isCompleted ? "completed" : "pending"}
           moduleId={mod.id}
           slug={slug}
           order={mod.order}

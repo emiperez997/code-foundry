@@ -6,7 +6,7 @@
 
 import { test, expect } from "@playwright/test"
 import { cleanupTestUsers } from "./helpers/cleanup"
-import { createTestUser, registerUser, loginUser, registerAndLogin } from "./helpers/auth"
+import { createTestUser, loginUser, registerAndLogin } from "./helpers/auth"
 
 test.describe("Authentication", () => {
   let user: ReturnType<typeof createTestUser>
@@ -19,26 +19,31 @@ test.describe("Authentication", () => {
     cleanupTestUsers()
   })
 
-  test("user can register and is redirected to login", async ({ page }) => {
-    await registerUser(page, user)
-
-    await expect(page).toHaveURL(/\/login/)
-  })
-
-  test("user can log in after registering", async ({ page }) => {
+  test("user can register and is signed in on the catalog", async ({ page }) => {
     await registerAndLogin(page, user)
 
-    await expect(page).toHaveURL("/")
+    await expect(page).toHaveURL(/\/courses$/)
+    await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible()
+  })
+
+  test("user can log in with the registered credentials", async ({ page }) => {
+    await registerAndLogin(page, user)
+    await page.context().clearCookies()
+
+    await loginUser(page, user)
+
+    await page.waitForURL(/\/courses$/)
+    await expect(page.getByRole("link", { name: "Dashboard" })).toBeVisible()
   })
 
   test("shows error on login with wrong password", async ({ page }) => {
-    await registerUser(page, user)
-    await page.waitForURL(/\/login/)
+    await registerAndLogin(page, user)
+    await page.context().clearCookies()
 
     await loginUser(page, { ...user, password: "wrongpassword" })
 
     await expect(
-      page.getByText(/credenciales incorrectas|error/i),
+      page.getByText("Email o contraseña incorrectos."),
     ).toBeVisible()
   })
 

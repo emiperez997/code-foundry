@@ -37,12 +37,11 @@ export async function loginUser(page: Page, user: TestUser): Promise<void> {
   await page.getByRole("button", { name: "Entrar" }).click()
 }
 
+// El registro abre sesión automáticamente y redirige a /courses.
 export async function registerAndLogin(
   page: Page,
   user: TestUser,
 ): Promise<void> {
   await registerUser(page, user)
-  await page.waitForURL(/\/login/)
-  await loginUser(page, user)
-  await page.waitForURL(/\/$/)
+  await page.waitForURL(/\/courses$/)
 }
