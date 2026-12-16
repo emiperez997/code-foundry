@@ -30,4 +30,8 @@ export function evaluate(criteria: Criterion[], results: CriterionResult[]) {
 export const statusLabels = {
   SUBMITTED: "Enviada", IN_REVIEW: "En revisión", APPROVED: "Aprobada", CHANGES_REQUESTED: "Cambios solicitados",
 }
+/** Estados simplificados que ve el alumno. */
+export const studentStatusLabels = {
+  SUBMITTED: "Pendiente de revisión", IN_REVIEW: "Pendiente de revisión", CHANGES_REQUESTED: "Para corregir", APPROVED: "Aprobada ✓",
+}
 export const roleLabels = { STUDENT: "Alumno", TEACHER: "Profesor", ADMIN: "Administrador" }

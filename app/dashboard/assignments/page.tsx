@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { requireUser } from "@/lib/auth/permissions"
 import { prisma } from "@/lib/prisma"
-import { statusLabels } from "@/lib/evaluation/rubric"
+import { StudentStatusBadge } from "@/components/student-status-badge"
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -22,7 +22,7 @@ export default async function AssignmentsPage() {
     <div className="grid gap-4 md:grid-cols-2">{assignments.map((assignment) => {
       const latest = assignment.submissions[0]
       const blocked = assignments.some((previous) => previous.courseId === assignment.courseId && previous.order < assignment.order && previous.required && previous.submissions[0]?.status !== "APPROVED")
-      return <Card key={assignment.id}><CardHeader><p className="text-sm text-muted-foreground">{assignment.course.title} · Entrega {assignment.order}</p><CardTitle>{assignment.title}</CardTitle></CardHeader><CardContent><Badge variant="secondary">{latest ? statusLabels[latest.status] : blocked ? "Requiere aprobación anterior" : "Lista para enviar"}</Badge>{latest && <p className="mt-2 text-sm text-muted-foreground">Intento {latest.attempt}</p>}</CardContent><CardFooter><Button asChild variant="outline"><Link href={`/assignments/${assignment.id}`}>Ver consigna e historial</Link></Button></CardFooter></Card>
+      return <Card key={assignment.id} className={latest?.status === "APPROVED" ? "bg-muted/50 shadow-none" : latest?.status === "CHANGES_REQUESTED" ? "border-amber-300" : undefined}><CardHeader><p className="text-sm text-muted-foreground">{assignment.course.title} · Entrega {assignment.order}</p><CardTitle>{assignment.title}</CardTitle></CardHeader><CardContent>{latest ? <StudentStatusBadge status={latest.status} /> : blocked ? <Badge variant="secondary">Requiere aprobación anterior</Badge> : <Badge variant="secondary">Lista para enviar</Badge>}{latest && <p className="mt-2 text-sm text-muted-foreground">Intento {latest.attempt}</p>}{latest?.status === "CHANGES_REQUESTED" && <p className="mt-2 text-sm">Tenés cambios para hacer: entrá y mirá «Qué cambiar».</p>}</CardContent><CardFooter><Button asChild variant="outline"><Link href={`/assignments/${assignment.id}`}>Ver consigna e historial</Link></Button></CardFooter></Card>
     })}</div>
   </div>
 }
