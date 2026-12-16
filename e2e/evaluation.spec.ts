@@ -37,12 +37,11 @@ async function login(page: Page, role: string, destination: string) {
   await page.getByRole("button", { name: "Entrar", exact: true }).click()
   await expect.poll(() => new URL(page.url()).pathname, { timeout: 30000 }).toBe(destination)
 }
-async function submit(page: Page, commit: string) {
+async function submit(page: Page, note: string) {
   await page.getByLabel("Repositorio HTTPS").fill("https://example.com/repo")
-  await page.getByLabel("Commit completo").fill(commit)
-  await page.getByLabel("Cómo instalar y ejecutar").fill("pnpm install")
-  await page.getByLabel("Evidencias y resultados de pruebas").fill("Tests aprobados")
-  await page.getByLabel("Explicación de decisiones y cambios").fill("Implementé el control de acceso")
+  await expect(page.getByText("Qué se espera de tu trabajo", { exact: true })).toBeVisible()
+  await expect(page.getByLabel("Commit completo")).toHaveCount(0)
+  await page.getByLabel("Nota para el profesor (opcional)").fill(note)
   await page.getByRole("button", { name: "Enviar entrega", exact: true }).click()
   await expect(page.getByText("Tu trabajo está pendiente de corrección.", { exact: true })).toBeVisible()
 }
@@ -66,7 +65,7 @@ async function review(page: Page, attempt: number, passed: boolean) {
 test("student, teacher and admin complete the manual evaluation workflow", async ({ page }) => {
   test.setTimeout(120000)
   await login(page, "student", `/assignments/${assignmentId}`)
-  await submit(page, "a".repeat(40))
+  await submit(page, "Primer intento")
   await page.goto("/admin")
   await expect(page.getByRole("heading", { name: "404", exact: true })).toBeVisible()
   await login(page, "teacher", "/teacher")
@@ -74,7 +73,7 @@ test("student, teacher and admin complete the manual evaluation workflow", async
   await review(page, 1, false)
   await login(page, "student", `/assignments/${assignmentId}`)
   await expect(page.getByText("Falta proteger el recurso privado", { exact: true })).toBeVisible()
-  await submit(page, "b".repeat(40))
+  await submit(page, "Segundo intento")
   await login(page, "teacher", "/teacher")
   await review(page, 2, true)
   await expect(page.getByText("Intentos anteriores", { exact: true })).toBeVisible()

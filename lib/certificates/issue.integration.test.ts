@@ -51,7 +51,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== "1")("certificate issuance with Pos
 
   async function approve(userId: string, index: number) {
     const assignment = await prisma.assignment.findUniqueOrThrow({ where: { id: assignmentIds[index] }, include: { versions: true } })
-    await prisma.submission.create({ data: { assignmentId: assignment.id, versionId: assignment.versions[0].id, studentId: userId, attempt: 1, status: "APPROVED", repositoryUrl: "https://example.com/r", commit: "a".repeat(40), instructions: "x", evidence: "x", explanation: "x", reviewerId: teacher } })
+    await prisma.submission.create({ data: { assignmentId: assignment.id, versionId: assignment.versions[0].id, studentId: userId, attempt: 1, status: "APPROVED", repositoryUrl: "https://example.com/r", reviewerId: teacher } })
   }
 
   it("rejects when reading or approvals are incomplete", async () => {

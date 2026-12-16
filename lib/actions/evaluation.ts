@@ -30,8 +30,7 @@ export async function submitAssignment(_previous: ActionState, form: FormData): 
   return act(async (userId) => {
     await submitWork(userId, {
       assignmentId: textField(form, "assignmentId"), versionId: textField(form, "versionId"),
-      repositoryUrl: textField(form, "repositoryUrl").trim(), commit: textField(form, "commit").trim(),
-      instructions: textField(form, "instructions").trim(), evidence: textField(form, "evidence").trim(), explanation: textField(form, "explanation").trim(),
+      repositoryUrl:       textField(form, "repositoryUrl").trim(), note: textField(form, "note"),
     })
     return { message: "Entrega enviada. Podés consultar su estado y devolución en esta página." }
   })

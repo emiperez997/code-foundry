@@ -29,13 +29,14 @@ async function audit(tx: Tx, actorId: string | null, action: string, targetType:
   await tx.auditEvent.create({ data: { actorId, action, targetType, targetId, details } })
 }
 
-export type SubmissionInput = { assignmentId: string; versionId: string; repositoryUrl: string; commit: string; instructions: string; evidence: string; explanation: string }
+export type SubmissionInput = { assignmentId: string; versionId: string; repositoryUrl: string; note?: string }
 
 export async function submitWork(userId: string, input: SubmissionInput) {
   let url: URL
   try { url = new URL(input.repositoryUrl) } catch { throw new WorkflowError("Ingresá una URL válida para el repositorio.") }
-  if (url.protocol !== "https:" || url.username || url.password || input.repositoryUrl.length > 2048 || !/^[a-f0-9]{40}$/i.test(input.commit)) throw new WorkflowError("Usá un repositorio HTTPS y el hash completo del commit (40 caracteres).")
-  if ([input.instructions, input.evidence, input.explanation].some((value) => !value.trim() || value.length > 10000)) throw new WorkflowError("Completá instrucciones, evidencias y explicación (hasta 10.000 caracteres cada una).")
+  if (url.protocol !== "https:" || url.username || url.password || input.repositoryUrl.length > 2048 ) throw new WorkflowError("Usá la URL HTTPS de tu repositorio.")
+   const note = input.note?.trim() || null
+   if (note && note.length > 1000) throw new WorkflowError("La nota puede tener hasta 1.000 caracteres.")
   return run(userId, "STUDENT", async (tx) => {
     const assignment = await tx.assignment.findUnique({ where: { id: input.assignmentId }, include: { course: true } })
     if (!assignment?.course.isPublished) throw new WorkflowError("La entrega no está disponible.")
@@ -48,8 +49,7 @@ export async function submitWork(userId: string, input: SubmissionInput) {
     if (previous.some((item) => !item.submissions.length)) throw new WorkflowError("Primero necesitás aprobar las entregas anteriores.")
     const latest = await tx.submission.findFirst({ where: { assignmentId: assignment.id, studentId: userId }, orderBy: { attempt: "desc" } })
     if (latest && latest.status !== "CHANGES_REQUESTED") throw new WorkflowError("Ya tenés una entrega pendiente de revisión o aprobada.")
-    if (latest?.commit.toLowerCase() === input.commit.toLowerCase()) throw new WorkflowError("El reenvío debe identificar un nuevo commit con las correcciones.")
-    const submission = await tx.submission.create({ data: { ...input, studentId: userId, attempt: (latest?.attempt ?? 0) + 1, commit: input.commit.toLowerCase() } })
+    const submission = await tx.submission.create({ data: { assignmentId: input.assignmentId, versionId: input.versionId, repositoryUrl: input.repositoryUrl, note, studentId: userId, attempt: (latest?.attempt ?? 0) + 1 } })
     await audit(tx, userId, "SUBMISSION_SENT", "submission", submission.id, { attempt: submission.attempt, versionId: version.id })
     return submission
   })

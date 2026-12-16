@@ -31,8 +31,8 @@ describe.skipIf(process.env.RUN_DB_TESTS !== "1")("evaluation workflow with Post
   let secondVersion: string
   let submissionId: string
   let acceptedId: string
-  function input(assignmentId = first, versionId = version, commit = "a".repeat(40)) {
-    return { assignmentId, versionId, commit, repositoryUrl: "https://example.com/repo", instructions: "pnpm install", evidence: "Tests aprobados", explanation: "Decisiones del trabajo" }
+  function input(assignmentId = first, versionId = version, note = "Nota para el profesor") {
+    return { assignmentId, versionId, repositoryUrl: "https://example.com/repo", note }
   }
   const pass = [{ id: "security", passed: true, feedback: "" }]
   const fail = [{ id: "security", passed: false, feedback: "Falta autorización" }]
@@ -103,8 +103,7 @@ describe.skipIf(process.env.RUN_DB_TESTS !== "1")("evaluation workflow with Post
     await syncAssessmentDefinitions({ courseSlug: prefix, assignments: [{ ...definitions[0], version: 2, instructions: "Consigna nueva" }] })
     await expect(submitWork(student, input())).rejects.toThrow()
     const current = await prisma.assignmentVersion.findFirstOrThrow({ where: { assignmentId: first, version: 2 } })
-    await expect(submitWork(student, input(first, current.id))).rejects.toThrow()
-    const attempts = await Promise.allSettled([submitWork(student, input(first, current.id, "b".repeat(40))), submitWork(student, input(first, current.id, "c".repeat(40)))])
+    const attempts = await Promise.allSettled([submitWork(student, input(first, current.id, "b")), submitWork(student, input(first, current.id, "c"))])
     expect(attempts.filter((r) => r.status === "fulfilled")).toHaveLength(1)
     const latest = await prisma.submission.findFirstOrThrow({ where: { assignmentId: first }, orderBy: { attempt: "desc" } })
     expect(latest.attempt).toBe(2)
