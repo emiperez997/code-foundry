@@ -29,15 +29,15 @@ export function CourseStatus({ status, courseSlug, hasCertificate = false, certi
     <section aria-label="Estado del curso" className="rounded-lg border p-4">
       <ul className="space-y-2 text-sm">
         <li className="flex items-center gap-2">
-          {status.reading.done ? <BookCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-800" /> : <BookOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
+          {status.reading.done ? <BookCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-success" /> : <BookOpen aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
           <span><strong className="font-semibold">{status.reading.done ? "Lectura completada" : "Lectura en curso"}:</strong> {status.reading.completed}/{status.reading.total} módulos <span className="text-muted-foreground">(lo declarás vos)</span></span>
         </li>
         <li className="flex items-center gap-2">
-          {approved ? <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-emerald-800" /> : <ClipboardCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
+          {approved ? <ShieldCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-success" /> : <ClipboardCheck aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />}
           <span><strong className="font-semibold">{approved ? "Curso aprobado" : "Curso no aprobado todavía"}:</strong> {status.assignments.approved}/{status.assignments.required} entregas obligatorias aprobadas <span className="text-muted-foreground">(lo decide un profesor)</span></span>
         </li>
         {certificateRevoked && (
-          <li className="flex items-center gap-2 font-medium text-red-900">
+          <li className="flex items-center gap-2 font-medium text-destructive">
             <ShieldAlert aria-hidden="true" className="h-4 w-4 shrink-0" />
             <span>Certificado revocado</span>
           </li>

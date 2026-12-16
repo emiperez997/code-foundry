@@ -53,11 +53,11 @@ export default async function VerifyPage({ params }: { params: Promise<{ code: s
       ) : (
         <div className="space-y-4">
           {certificate.status === "valid" ? (
-            <p role="status" className="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-4 font-semibold text-emerald-900">
+            <p role="status" className="flex items-center gap-2 rounded-lg border border-success/40 bg-success-soft p-4 font-semibold text-success-soft-foreground">
               <BadgeCheck aria-hidden="true" className="h-5 w-5 shrink-0" /> Estado: Válido
             </p>
           ) : (
-            <p role="status" className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 p-4 font-semibold text-red-900">
+            <p role="status" className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive-soft p-4 font-semibold text-destructive-soft-foreground">
               <ShieldAlert aria-hidden="true" className="h-5 w-5 shrink-0" /> Estado: Revocado
             </p>
           )}

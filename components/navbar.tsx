@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { Code2, LogOut } from "lucide-react"
+import { LogOut } from "lucide-react"
+import { Wordmark } from "@/components/wordmark"
 import { signOut } from "@/auth"
 import { currentUser } from "@/lib/auth/permissions"
 import { Button } from "@/components/ui/button"
@@ -10,9 +11,8 @@ export async function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Code2 className="h-5 w-5" />
-          <span>CodeFoundry</span>
+        <Link href="/" aria-label="CodeFoundry, ir al inicio" className="flex items-center">
+          <Wordmark />
         </Link>
 
         <nav className="flex w-full flex-wrap items-center gap-1 sm:w-auto">

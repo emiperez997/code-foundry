@@ -2,49 +2,80 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Paleta "Forja". El primario (ámbar quemado) se reserva para botones principales,
+ * enlaces y foco. Un color por significado: verde = aprobado, ámbar = pendiente,
+ * rojo = devuelto. lib/theme/contrast.test.ts verifica el contraste AA de estos pares.
+ */
 :root {
-  --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
-  --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
-  --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --primary: 240 5.9% 10%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
+  color-scheme: light;
+  --background: 38 44% 96%;            /* #FAF7F2 crema cálido */
+  --foreground: 24 10% 10%;            /* #1C1917 carbón */
+  --card: 38 100% 98%;                 /* #FFFCF7 */
+  --card-foreground: 24 10% 10%;
+  --popover: 38 100% 98%;
+  --popover-foreground: 24 10% 10%;
+  --primary: 17 88% 40%;               /* #C2410C ámbar quemado */
+  --primary-foreground: 0 0% 100%;
+  --secondary: 37 36% 91%;             /* #F1EBE1 */
+  --secondary-foreground: 24 10% 10%;
+  --muted: 37 36% 91%;
+  --muted-foreground: 27 11% 38%;      /* #6B5F55 */
+  --accent: 37 35% 87%;                /* superficie de hover cálida */
+  --accent-foreground: 24 10% 10%;
+  --highlight: 38 92% 50%;             /* #F59E0B acento decorativo (sello, marca) */
+  --highlight-foreground: 24 10% 10%;
+  --destructive: 0 74% 42%;            /* #B91C1C devuelto */
+  --destructive-foreground: 0 0% 100%;
+  --destructive-soft: 0 93% 94%;
+  --destructive-soft-foreground: 0 63% 31%;
+  --success: 142 72% 29%;              /* #15803D aprobado */
+  --success-foreground: 0 0% 100%;
+  --success-soft: 141 84% 93%;
+  --success-soft-foreground: 144 61% 20%;
+  --warning: 38 92% 50%;               /* #F59E0B pendiente */
+  --warning-foreground: 24 10% 10%;
+  --warning-soft: 48 96% 89%;
+  --warning-soft-foreground: 22 78% 26%;
+  --border: 36 25% 82%;
+  --input: 36 25% 82%;
+  --ring: 17 88% 40%;
   --radius: 0.5rem;
 }
 
 .dark {
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 3.9%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 0 0% 98%;
-  --primary-foreground: 240 5.9% 10%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  color-scheme: dark;
+  --background: 26 18% 8%;             /* #171310 carbón cálido */
+  --foreground: 36 43% 93%;            /* #F5EFE6 */
+  --card: 27 15% 12%;                  /* #231E1A */
+  --card-foreground: 36 43% 93%;
+  --popover: 27 15% 12%;
+  --popover-foreground: 36 43% 93%;
+  --primary: 25 95% 53%;               /* #F97316 primario aclarado para fondo oscuro */
+  --primary-foreground: 24 10% 10%;
+  --secondary: 28 16% 15%;
+  --secondary-foreground: 36 43% 93%;
+  --muted: 28 16% 15%;
+  --muted-foreground: 32 9% 63%;
+  --accent: 28 16% 18%;
+  --accent-foreground: 36 43% 93%;
+  --highlight: 43 96% 56%;
+  --highlight-foreground: 24 10% 10%;
+  --destructive: 0 91% 71%;
+  --destructive-foreground: 26 18% 8%;
+  --destructive-soft: 0 75% 15%;
+  --destructive-soft-foreground: 0 94% 82%;
+  --success: 142 69% 58%;
+  --success-foreground: 26 18% 8%;
+  --success-soft: 145 80% 10%;
+  --success-soft-foreground: 142 77% 73%;
+  --warning: 43 96% 56%;
+  --warning-foreground: 26 18% 8%;
+  --warning-soft: 26 83% 14%;
+  --warning-soft-foreground: 48 97% 77%;
+  --border: 29 15% 22%;
+  --input: 29 15% 22%;
+  --ring: 25 95% 53%;
 }
 
 @theme inline {
@@ -67,6 +98,18 @@
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
+  --color-highlight: hsl(var(--highlight));
+  --color-highlight-foreground: hsl(var(--highlight-foreground));
+  --color-destructive-soft: hsl(var(--destructive-soft));
+  --color-destructive-soft-foreground: hsl(var(--destructive-soft-foreground));
+  --color-success: hsl(var(--success));
+  --color-success-foreground: hsl(var(--success-foreground));
+  --color-success-soft: hsl(var(--success-soft));
+  --color-success-soft-foreground: hsl(var(--success-soft-foreground));
+  --color-warning: hsl(var(--warning));
+  --color-warning-foreground: hsl(var(--warning-foreground));
+  --color-warning-soft: hsl(var(--warning-soft));
+  --color-warning-soft-foreground: hsl(var(--warning-soft-foreground));
   --radius: var(--radius);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
@@ -79,4 +122,14 @@
 body {
   background-color: hsl(var(--background));
   color: hsl(var(--foreground));
+}
+
+/* Enlaces de texto: primario. Los botones (asChild) no llevan "underline". */
+a.underline {
+  color: hsl(var(--primary));
+}
+
+a:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
 }

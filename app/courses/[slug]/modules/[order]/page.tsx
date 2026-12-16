@@ -130,7 +130,7 @@ export default async function ModulePage({ params }: Props) {
 
       <div
         className={`mb-8 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between ${
-          isCompleted ? "border-emerald-200 bg-emerald-50" : "bg-muted/30"
+          isCompleted ? "border-success/30 bg-success-soft" : "bg-muted/30"
         }`}
       >
         <div>

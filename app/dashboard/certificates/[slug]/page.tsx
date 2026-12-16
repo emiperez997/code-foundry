@@ -42,7 +42,7 @@ export default async function CertificatePage({ params }: Props) {
       {certificate ? (
         <div className="space-y-6">
           {certificate.revokedAt && (
-            <p role="status" className="flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 p-4 text-sm font-medium text-red-900">
+            <p role="status" className="flex items-center gap-2 rounded-lg border border-destructive/40 bg-destructive-soft p-4 text-sm font-medium text-destructive-soft-foreground">
               <ShieldAlert aria-hidden="true" className="h-4 w-4 shrink-0" /> Certificado revocado: ya no es válido.
             </p>
           )}
