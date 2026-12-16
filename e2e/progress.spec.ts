@@ -6,8 +6,9 @@
  */
 
 import { test, expect } from "@playwright/test"
-import { cleanupTestUsers } from "./helpers/seed"
+import { cleanupTestUsers } from "./helpers/cleanup"
 import { createTestUser, registerAndLogin } from "./helpers/auth"
+import { setModuleProgress } from "./helpers/progress"
 
 const COURSE_SLUG = "real-world-auth"
 const FIRST_MODULE = 1
@@ -20,8 +21,8 @@ test.describe("Progress tracking (critical flow)", () => {
     await registerAndLogin(page, user)
   })
 
-  test.afterAll(async () => {
-    await cleanupTestUsers()
+  test.afterAll(() => {
+    cleanupTestUsers()
   })
 
   test("completing a module marks it as completed in the module list", async ({
@@ -32,12 +33,7 @@ test.describe("Progress tracking (critical flow)", () => {
     await page.getByRole("button", { name: /empezar curso/i }).click()
     await page.waitForURL(/\/modules\//)
 
-    // Mark module as completed
-    await page.getByRole("button", { name: /marcar completado/i }).click()
-
-    await expect(
-      page.getByRole("button", { name: /marcar pendiente/i }),
-    ).toBeVisible()
+    await setModuleProgress(page, "completed")
   })
 
   test("completed module appears in course detail with completed badge", async ({
@@ -47,15 +43,12 @@ test.describe("Progress tracking (critical flow)", () => {
     await page.goto(`/courses/${COURSE_SLUG}`)
     await page.getByRole("button", { name: /empezar curso/i }).click()
     await page.waitForURL(/\/modules\//)
-    await page.getByRole("button", { name: /marcar completado/i }).click()
-    await page.waitForResponse((res) => res.url().includes("_next"))
+    await setModuleProgress(page, "completed")
 
     // Go back to course detail
     await page.goto(`/courses/${COURSE_SLUG}`)
 
-    await expect(
-      page.getByRole("status").or(page.getByText(/completado/i)).first(),
-    ).toBeVisible()
+    await expect(page.getByText("Leído", { exact: true }).first()).toBeVisible()
   })
 
   test("progress appears in dashboard under En progreso", async ({ page }) => {
@@ -70,7 +63,9 @@ test.describe("Progress tracking (critical flow)", () => {
     await expect(
       page.getByRole("heading", { name: "En progreso" }),
     ).toBeVisible()
-    await expect(page.getByText(new RegExp(COURSE_SLUG.replace(/-/g, "."), "i"))).toBeVisible()
+    await expect(
+      page.getByRole("heading", { level: 3, name: /autenticación para una aplicación real/i }),
+    ).toBeVisible()
   })
 
   test("progress persists after navigating away and back", async ({ page }) => {
@@ -78,7 +73,7 @@ test.describe("Progress tracking (critical flow)", () => {
     await page.goto(`/courses/${COURSE_SLUG}`)
     await page.getByRole("button", { name: /empezar curso/i }).click()
     await page.waitForURL(/\/modules\//)
-    await page.getByRole("button", { name: /marcar completado/i }).click()
+    await setModuleProgress(page, "completed")
 
     // Navigate away
     await page.goto("/")
@@ -100,21 +95,19 @@ test.describe("Progress tracking (critical flow)", () => {
     await page.goto(`/courses/${COURSE_SLUG}`)
     await page.getByRole("button", { name: /empezar curso/i }).click()
     await page.waitForURL(/\/modules\//)
-    await page.getByRole("button", { name: /marcar completado/i }).click()
-
-    // Mark as pending
-    await page.getByRole("button", { name: /marcar pendiente/i }).click()
-
-    await expect(
-      page.getByRole("button", { name: /marcar completado/i }),
-    ).toBeVisible()
+    await setModuleProgress(page, "completed")
+    await setModuleProgress(page, "pending")
   })
 
-  test("dashboard shows Completados section", async ({ page }) => {
+  test("dashboard shows Aprobados section", async ({ page }) => {
+    // Las secciones solo se muestran con al menos una inscripción
+    await page.goto(`/courses/${COURSE_SLUG}`)
+    await page.getByRole("button", { name: /empezar curso/i }).click()
+    await page.waitForURL(/\/modules\//)
     await page.goto("/dashboard")
 
     await expect(
-      page.getByRole("heading", { name: "Completados" }),
+      page.getByRole("heading", { name: "Aprobados" }),
     ).toBeVisible()
   })
 })
