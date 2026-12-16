@@ -111,15 +111,17 @@ Con el servidor de producción levantado (`pnpm start`), verificar el flujo crí
 - [ ] Al hacer click en "Empezar curso" se crea la inscripción y redirige al módulo 1
 - [ ] Marcar módulo como completado actualiza el estado en la UI
 - [ ] `/dashboard` muestra el curso en "En progreso" con el porcentaje correcto
-- [ ] Al completar todos los módulos, el curso aparece en "Completados"
+- [ ] Al completar todos los módulos, el curso sigue en "En progreso" hasta que se aprueben las tres entregas; entonces pasa a "Aprobados"
+- [ ] Con las tres entregas aprobadas, el alumno obtiene el certificado, descarga el PDF y `/verify/[code]` lo muestra como válido
+- [ ] Revisar la interfaz en móvil y en escritorio (estados de carga, vacío y error)
 - [ ] El alumno envía un intento y ve únicamente su propio historial
 - [ ] Un profesor asignado toma la entrega y devuelve cambios por criterio
 - [ ] El alumno reenvía un nuevo commit; el profesor aprueba al cumplir los criterios
 - [ ] El administrador gestiona roles y asignaciones; retirar permisos libera revisiones activas
 - [ ] Una invitación puede aceptarse solo una vez y con el email indicado
 
-El estado de lectura completada aún no representa la aprobación con certificado:
-esa separación se implementa en la Fase 6.
+La lectura completada no equivale a la aprobación: el certificado solo se emite
+cuando un profesor aprueba todas las entregas obligatorias.
 
 ---
 

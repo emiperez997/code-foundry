@@ -32,50 +32,48 @@ El foco del producto es:
 
 <br />
 
-# Funcionalidades core (MVP)
+# Estado del MVP
 
-> El alcance vigente está en [docs/mvp-scope.md](docs/mvp-scope.md).
+> El alcance vigente está en [docs/mvp-scope.md](docs/mvp-scope.md) y el avance en [docs/roadmap.md](docs/roadmap.md).
 > Para instalar y ejecutar el proyecto, seguí [la guía de entorno local](docs/local-setup.md).
-> La lista que sigue corresponde al planteamiento inicial del producto.
 
-### 👤 Autenticación
+El MVP es una **beta cerrada** con un único curso piloto, _Sistema de autenticación
+para una aplicación real_ (`real-world-auth`): siete lecciones escritas en español,
+tres entregas obligatorias sobre un repositorio propio del alumno y corrección manual.
 
-- Login
-- Registro
-- Logout
-- Sesión persistente
+### Qué incluye
 
-### 📚 Cursos
+- **Cuentas y acceso:** registro, login, sesión persistente y límites de intentos.
+- **Cursos:** catálogo, detalle, inscripción y lecciones en Markdown con recursos externos.
+- **Progreso:** lectura completada por módulo, separada de la aprobación del curso.
+- **Evaluación:** entregas versionadas por commit, revisión por criterios, devoluciones, reenvíos e historial.
+- **Roles:** alumno, profesor corrector y administrador (invitaciones, roles, asignación de cursos).
+- **Certificados:** emisión al aprobar las tres entregas, descarga en PDF y verificación pública en `/verify/[code]`.
 
-- Listado de cursos
-- Página de detalle de curso
-- Cada curso tiene:
-  - Título
-  - Descripción
-  - Dificultad
-  - Categoría
-  - Lista de videos
+### Calidad
 
-### 🎥 Videos
+`pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm test:db` (requiere PostgreSQL),
+`pnpm build` y `pnpm test:e2e`. La CI ejecuta typecheck, pruebas, build y E2E en cada PR.
 
-- Embed (YouTube / Vimeo)
-- Marcar como “visto”
-- Progreso del curso (opcional)
+### Límites del MVP
 
-### ⭐ UX importante
+- Un solo curso publicado; los otros cuatro permanecen sin publicar y sin traducir.
+- El contenido se gestiona desde el repositorio; no hay editor de cursos.
+- Sin avisos por correo: las invitaciones se comparten manualmente y las devoluciones se consultan en la aplicación.
+- Sin videos propios ni nota numérica.
+- La revocación de certificados es por script (`pnpm certificate:revoke`), sin interfaz.
+- El límite de consultas de `/verify` depende de un proxy que sobrescriba `x-forwarded-for`.
 
-- Estado vacío (sin cursos)
-- Curso bloqueado / desbloqueado (fake)
-- Loading states
-- Error states
+### Pendiente antes de abrir la beta
 
-### MVP (ideal para terminarlo)
+- Desplegar un entorno de pruebas y ejecutar el [checklist de release](docs/release-checklist.md).
+- Revisar la interfaz en navegador y móvil y validar el contenido de las lecciones con una persona.
+- Probar el repositorio base `starter/` de punta a punta.
 
-- ✔ Login
-- ✔ Lista de cursos
-- ✔ Detalle con videos
-- ✔ Progreso simple
-- ✔ Un Design System
+### Después del MVP
+
+- Avisos por correo, gestión de contenido desde la aplicación y revocación de certificados desde el panel de administración.
+- Traducir y publicar los demás cursos.
 
 <br />
 

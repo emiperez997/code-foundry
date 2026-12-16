@@ -12,10 +12,10 @@ siguen a este plan describen el MVP anterior y no acreditan un release validado.
 | 2. Entorno                               | Certificados de descarga de Prisma, cliente generado, variables, base local, migraciones y seed                         | Verificado localmente |
 | 3. Acceso y autenticación                | Publicación efectiva, validación del servidor, callback de login, normalización de email y límites de intentos          | Verificado localmente |
 | 4. Diseño e implementación de evaluación | Roles y permisos, entregas versionadas, revisión por criterios, historial y paneles de alumno, profesor y administrador | Verificado localmente |
-| 5. Curso piloto                          | Adaptación al español, siete lecciones, repositorio base, tres consignas con rúbricas comprobables y recursos           | Implementado; verificación parcial |
-| 6. Certificados y experiencia            | Requisitos de aprobación, PDF y verificación, estados de interfaz, accesibilidad y revisión móvil                       | En curso (código implementado; sin verificar contra PostgreSQL/navegador) |
-| 7. Calidad y entrega                     | Corregir lint y E2E, comprobar typecheck, unitarios y build, CI y validación del flujo completo desplegado              | Pendiente             |
-| 8. Documentación y release               | README, decisiones técnicas, operación, límites y checklist de release                                                  | Pendiente             |
+| 5. Curso piloto                          | Adaptación al español, siete lecciones, repositorio base, tres consignas con rúbricas comprobables y recursos           | Implementado; falta revisión humana del contenido y de `starter/` |
+| 6. Certificados y experiencia            | Requisitos de aprobación, PDF y verificación, estados de interfaz, accesibilidad y revisión móvil                       | Verificado con PostgreSQL y E2E; falta revisión visual en navegador y móvil |
+| 7. Calidad y entrega                     | Corregir lint y E2E, comprobar typecheck, unitarios y build, CI y validación del flujo completo desplegado              | Verificado local y en CI; falta validar el flujo en un entorno desplegado |
+| 8. Documentación y release               | README, decisiones técnicas, operación, límites y checklist de release                                                  | En curso (README y límites actualizados; falta ejecutar el checklist en un entorno desplegado) |
 
 El contenido puede desarrollarse en paralelo con la implementación una vez
 definidas las estructuras de módulos, entregas y criterios.
@@ -97,6 +97,26 @@ aprobado corresponden a la Fase 6.
 
 **Riesgos:** publicar el nombre en `/verify` (D14); el límite por IP depende del proxy; los certificados emitidos no cambian si luego cambian los requisitos del curso.
 
+### Evidencia de la Fase 7
+
+Ejecutado el 2026-12-14 al 2026-12-16 en local (Windows, PostgreSQL 16 con podman-compose) y en CI.
+
+- `pnpm db:generate` (el cliente generado estaba desactualizado y no incluía `Certificate`), `pnpm db:migrate`, `pnpm db:seed` y `pnpm db:seed-assessments`: sin errores.
+- `pnpm typecheck` y `pnpm lint`: sin errores.
+- `pnpm test`: 152 pruebas unitarias pasan (20 de integración omitidas sin base).
+- `pnpm test:db`: 20 pruebas de integración con PostgreSQL pasan (acceso, certificados y flujo de evaluación).
+- `pnpm build`: exitoso.
+- `pnpm test:e2e` en modo producción (`CI=1`): todos pasan, incluido `certificates.spec.ts` (lectura sin certificado, aprobación, PDF y verificación pública).
+- CI remoto (PR #12): `Typecheck · Test · Build` y `End-to-end tests` en verde.
+
+Correcciones de la fase:
+
+- **Next.js 16.2.3 → 16.5.2:** en 16.2.3 la acción de servidor siguiente a un redirect (p. ej. "Marcar completado" justo después de "Empezar curso") quedaba colgada en el cliente en el build de producción. Se reprodujo de forma aislada y desaparece con 16.5.2.
+- **E2E desactualizados:** `progress.spec.ts` y `certificates.spec.ts` usaban textos anteriores a la traducción; se corrigieron y se añadió `e2e/helpers/progress.ts`. Se eliminó `e2e/zz-probe.spec.ts`, una prueba de depuración.
+- **CI:** los workflows fijan `ubuntu-24.04`; `ubuntu-latest` pasó a Ubuntu 26.04, que Playwright 1.60 no soporta.
+
+**No verificado:** despliegue real, revisión visual y de accesibilidad en navegador y móvil, `starter/` (instalación, arranque y pruebas) y la vigencia de los enlaces externos de las lecciones.
+
 ## Roadmap histórico
 
 ## Fase 1 — Setup base
@@ -167,7 +187,7 @@ Este bloque agrupa el trabajo final para considerar el MVP como "release-ready".
 
 ## Fase 10 — Documentación y cierre
 
-- [ ] Actualizar `README.md` al estado real del proyecto
-- [ ] Documentar decisiones técnicas (Auth, Prisma, progreso, publicación)
-- [ ] Agregar sección de límites del MVP y siguientes pasos post-MVP
+- [x] Actualizar `README.md` al estado real del proyecto
+- [x] Documentar decisiones técnicas (Auth, Prisma, progreso, publicación): ver [access-auth.md](access-auth.md), [data-model.md](data-model.md) y [evaluation-model.md](evaluation-model.md)
+- [x] Agregar sección de límites del MVP y siguientes pasos post-MVP (en el README)
 - [ ] Cerrar roadmap con PR final de release
