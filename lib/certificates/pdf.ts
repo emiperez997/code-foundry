@@ -60,6 +60,9 @@ export async function generateCertificatePdf(data: CertificatePdfData): Promise<
   const page = pdf.addPage([842, 595]) // A4 apaisado
   const regular = await pdf.embedFont(StandardFonts.Helvetica)
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold)
+  const serif = await pdf.embedFont(StandardFonts.TimesRoman)
+  const serifBold = await pdf.embedFont(StandardFonts.TimesRomanBold)
+  const serifItalic = await pdf.embedFont(StandardFonts.TimesRomanItalic)
   const { width } = page.getSize()
   const maxWidth = width - 160
   const ink = rgb(0.1, 0.1, 0.12)
@@ -78,16 +81,35 @@ export async function generateCertificatePdf(data: CertificatePdfData): Promise<
     return y - lines.length * (size + 4)
   }
 
-  page.drawRectangle({ x: 24, y: 24, width: width - 48, height: 595 - 48, borderColor: rgb(0.2, 0.2, 0.25), borderWidth: 2 })
-  center(sanitizePdfText(CERTIFICATE_ISSUER), 520, 20, bold)
-  center("CERTIFICADO DE APROBACIÓN", 480, 14, regular, muted)
-  center("Se certifica que", 430, 14, regular, muted)
-  let y = fitted(data.recipientName, 390, 34, 16, bold)
-  center("aprobó el curso", y - 12, 14, regular, muted)
-  y = fitted(data.courseTitle, y - 50, 26, 14, bold)
+  // Paleta Forja: ámbar quemado (primario), ámbar (acento) y fondo crema.
+  const burnt = rgb(0xc2 / 255, 0x41 / 255, 0x0c / 255)
+  const amber = rgb(0xf5 / 255, 0x9e / 255, 0x0b / 255)
+  page.drawRectangle({ x: 0, y: 0, width, height: 595, color: rgb(0xfa / 255, 0xf7 / 255, 0xf2 / 255) })
+  // Marco fino doble
+  page.drawRectangle({ x: 24, y: 24, width: width - 48, height: 595 - 48, borderColor: burnt, borderWidth: 1.5 })
+  page.drawRectangle({ x: 32, y: 32, width: width - 64, height: 595 - 64, borderColor: amber, borderWidth: 0.5 })
+
+  center(sanitizePdfText(CERTIFICATE_ISSUER), 520, 20, serifBold, burnt)
+  center("CERTIFICADO DE APROBACIÓN", 480, 14, serif, muted)
+  center("Se certifica que", 430, 14, serif, muted)
+  let y = fitted(data.recipientName, 390, 36, 16, serifBold)
+  center("aprobó el curso", y - 12, 14, serif, muted)
+  y = fitted(data.courseTitle, y - 50, 26, 14, serifBold)
   const date = data.issuedAt.toISOString().slice(0, 10)
   center(`Fecha de emisión: ${date}`, y - 30, 12, regular, muted)
   center(`Emitido por ${sanitizePdfText(CERTIFICATE_ISSUER)}`, y - 48, 12, regular, muted)
+
+  // Sello con el acento (abajo a la izquierda)
+  page.drawCircle({ x: 130, y: 120, size: 38, color: amber })
+  page.drawCircle({ x: 130, y: 120, size: 31, borderColor: rgb(1, 1, 1), borderWidth: 1.5 })
+  const seal = "CF"
+  page.drawText(seal, { x: 130 - serifBold.widthOfTextAtSize(seal, 22) / 2, y: 112, size: 22, font: serifBold, color: ink })
+
+  // Firma (abajo a la derecha)
+  page.drawLine({ start: { x: 600, y: 130 }, end: { x: 760, y: 130 }, thickness: 0.8, color: ink })
+  const sig = "CodeFoundry"
+  page.drawText(sig, { x: 680 - serifItalic.widthOfTextAtSize(sig, 20) / 2, y: 136, size: 20, font: serifItalic, color: burnt })
+  page.drawText("Firma", { x: 680 - regular.widthOfTextAtSize("Firma", 9) / 2, y: 117, size: 9, font: regular, color: muted })
 
   center(`Código de verificación: ${sanitizePdfText(data.code)}`, 95, 12, bold)
   center(`Verifica en: ${sanitizePdfText(data.verifyUrl)}`, 75, 10, regular, muted)
