@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { LogOut } from "lucide-react"
 import { Wordmark } from "@/components/wordmark"
+import { ThemeToggle } from "@/components/theme-toggle"
 import { signOut } from "@/auth"
 import { currentUser } from "@/lib/auth/permissions"
 import { Button } from "@/components/ui/button"
@@ -48,6 +49,7 @@ export async function Navbar() {
               <Link href="/login">Iniciar sesión</Link>
             </Button>
           )}
+          <ThemeToggle />
         </nav>
       </div>
     </header>
