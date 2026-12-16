@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto"
 import { execFileSync } from "node:child_process"
 import { resolve } from "node:path"
 import { test, expect, type Page } from "@playwright/test"
+import { setModuleProgress } from "./helpers/progress"
 
 const prefix = `certificate-e2e-${randomUUID()}`
 const password = "CertificateTest123!"
@@ -32,8 +33,7 @@ test("reading alone gives no certificate; approval does, with PDF and public ver
   await login(page, `/courses/${prefix}/modules/1`)
   for (const order of [1, 2]) {
     await page.goto(`/courses/${prefix}/modules/${order}`)
-    await page.getByRole("button", { name: /marcar modulo como completado/i }).click()
-    await expect(page.getByRole("button", { name: /marcar modulo como pendiente/i })).toBeVisible()
+    await setModuleProgress(page, "completed")
   }
 
   // Lectura completa, pero sin entregas aprobadas: sin botón de certificado.
@@ -71,7 +71,7 @@ test("reading alone gives no certificate; approval does, with PDF and public ver
   await expect(visitor.getByText("Estado: Válido")).toBeVisible()
   await expect(visitor.getByText("María Peña student")).toBeVisible()
   await expect(visitor.getByText("Curso temporal de certificados")).toBeVisible()
-  await expect(visitor.getByText("CodeFoundry", { exact: true })).toBeVisible()
+  await expect(visitor.getByRole("main").getByText("CodeFoundry", { exact: true })).toBeVisible()
   await expect(visitor.getByText(`${prefix}-student@example.com`)).toHaveCount(0)
   await expect(visitor.getByText("SECRETO-DEVOLUCION")).toHaveCount(0)
   expect((await anonymous.request.get(`/api/certificates/${code}/pdf`)).status()).toBe(401)
