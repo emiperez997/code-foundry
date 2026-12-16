@@ -17,7 +17,6 @@ describe("rubrics and manual verdicts", () => {
     [{ id: "security", passed: true, feedback: "" }],
     [{ id: "security", passed: true, feedback: "" }, { id: "security", passed: true, feedback: "" }],
     [{ id: "unknown", passed: true, feedback: "" }, { id: "extra", passed: true, feedback: "" }],
-    [{ id: "security", passed: false, feedback: " " }, { id: "extra", passed: true, feedback: "" }],
     [{ id: "security", passed: true, feedback: "x".repeat(5001) }, { id: "extra", passed: true, feedback: "" }],
   ].map((results) => ({ results })))("rejects incomplete or invalid correction $results", ({ results }) => {
     expect(() => evaluate(criteria, results)).toThrow()

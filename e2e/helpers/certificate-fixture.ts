@@ -39,7 +39,7 @@ async function main() {
       const teacher = await prisma.user.findUniqueOrThrow({ where: { email: email("teacher") } })
       const assignments = await prisma.assignment.findMany({ where: { course: { slug: prefix } }, include: { versions: true } })
       for (const a of assignments) {
-        await prisma.submission.create({ data: { assignmentId: a.id, versionId: a.versions[0].id, studentId: student.id, attempt: 1, status: "APPROVED", repositoryUrl: "https://example.com/repo", commit: "a".repeat(40), instructions: "x", evidence: "x", explanation: "x", reviewerId: teacher.id, reviewedAt: new Date(), feedback: "SECRETO-DEVOLUCION" } })
+        await prisma.submission.create({ data: { assignmentId: a.id, versionId: a.versions[0].id, studentId: student.id, attempt: 1, status: "APPROVED", repositoryUrl: "https://example.com/repo", note: "x", reviewerId: teacher.id, reviewedAt: new Date(), feedback: "SECRETO-DEVOLUCION" } })
       }
       return {}
     }

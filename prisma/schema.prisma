@@ -131,10 +131,11 @@ model Submission {
   attempt        Int
   status         SubmissionStatus @default(SUBMITTED)
   repositoryUrl  String
-  commit         String
-  instructions   String
-  evidence       String
-  explanation    String
+  commit         String?
+  instructions   String?
+  evidence       String?
+  explanation    String?
+  note           String?
   reviewerId     String?
   claimedAt      DateTime?
   reviewedAt     DateTime?
