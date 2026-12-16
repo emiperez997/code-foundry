@@ -81,12 +81,14 @@ export async function releaseWork(teacherId: string, submissionId: string) {
   })
 }
 
-export async function reviewWork(teacherId: string, submissionId: string, results: CriterionResult[], feedback: string) {
+export async function reviewWork(teacherId: string, submissionId: string, results: CriterionResult[], feedback: string, intent?: "approve" | "changes") {
   if (feedback.length > 10000) throw new WorkflowError("La devolución general admite hasta 10.000 caracteres.")
   return run(teacherId, "TEACHER", async (tx) => {
     const submission = await assignedSubmission(tx, teacherId, submissionId)
     if (submission.status !== "IN_REVIEW" || submission.reviewerId !== teacherId) throw new WorkflowError("Primero tenés que tomar esta entrega.")
     const status = evaluate(rubric(submission.version.criteria), results)
+    if (status === "CHANGES_REQUESTED" && !feedback.trim()) throw new WorkflowError("Para pedir cambios escribí un comentario que aclare qué criterio no cumple y qué ajustar.")
+    if (intent === "changes" && status === "APPROVED") throw new WorkflowError("Marcá al menos un criterio obligatorio como «Requiere cambios» para pedir cambios, o usá «Aprobar todo».")
     await tx.submission.update({ where: { id: submission.id }, data: { status, results, feedback: feedback.trim(), reviewedAt: new Date() } })
     await audit(tx, teacherId, "REVIEW_COMPLETED", "submission", submission.id, { status, versionId: submission.versionId })
     return status

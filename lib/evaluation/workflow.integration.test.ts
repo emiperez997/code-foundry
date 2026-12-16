@@ -94,6 +94,9 @@ describe.skipIf(process.env.RUN_DB_TESTS !== "1")("evaluation workflow with Post
     const another = reviewer === teacher ? otherTeacher : teacher
     await expect(reviewWork(another, submissionId, pass, "")).rejects.toThrow()
     await expect(reviewWork(reviewer, submissionId, [], "")).rejects.toThrow()
+    await expect(reviewWork(reviewer, submissionId, fail, "  ")).rejects.toThrow("comentario")
+    await expect(reviewWork(reviewer, submissionId, pass, "Aprobado", "changes")).rejects.toThrow()
+    expect((await prisma.submission.findUniqueOrThrow({ where: { id: submissionId } })).status).toBe("IN_REVIEW")
     expect(await reviewWork(reviewer, submissionId, fail, "Corregir autorización")).toBe("CHANGES_REQUESTED")
     await expect(reviewWork(reviewer, submissionId, pass, "")).rejects.toThrow()
   })

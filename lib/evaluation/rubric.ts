@@ -20,8 +20,8 @@ export function rubric(value: unknown): Criterion[] {
 export function evaluate(criteria: Criterion[], results: CriterionResult[]) {
   if (results.length !== criteria.length || new Set(results.map((item) => item.id)).size !== results.length) throw new WorkflowError("Evaluá todos los criterios una sola vez.")
   for (const item of results) {
-    if (!criteria.some((criterion) => criterion.id === item.id) || typeof item.passed !== "boolean" || typeof item.feedback !== "string" || item.feedback.length > 5000 || (!item.passed && !item.feedback.trim())) {
-      throw new WorkflowError("Cada criterio que requiere cambios necesita una devolución.")
+    if (!criteria.some((criterion) => criterion.id === item.id) || typeof item.passed !== "boolean" ||     typeof item.feedback !== "string" || item.feedback.length > 5000) {
+          throw new WorkflowError("Resultado de criterio inválido.")
     }
   }
   return criteria.filter((criterion) => criterion.required).every((criterion) => results.find((item) => item.id === criterion.id)?.passed) ? "APPROVED" as const : "CHANGES_REQUESTED" as const

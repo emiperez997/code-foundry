@@ -5,7 +5,7 @@ import type { Role } from "@/app/generated/prisma/client"
 import { currentUser } from "@/lib/auth/permissions"
 import { textField } from "@/lib/auth/validation"
 import { acceptInvitation, assignTeacher, claimWork, inviteTeacher, manageUser, releaseWork, reviewWork, revokeInvitation, submitWork } from "@/lib/evaluation/workflow"
-import { WorkflowError, statusLabels } from "@/lib/evaluation/rubric"
+import { WorkflowError } from "@/lib/evaluation/rubric"
 
 export type ActionState = { error?: string; message?: string; url?: string }
 
@@ -49,13 +49,15 @@ export async function reviewSubmission(_previous: ActionState, form: FormData): 
     let ids: unknown
     try { ids = JSON.parse(textField(form, "criterionIds")) } catch { throw new WorkflowError("No se pudo identificar la rúbrica.") }
     if (!Array.isArray(ids) || ids.length > 100 || ids.some((id) => typeof id !== "string" || !/^[a-z0-9-]+$/.test(id))) throw new WorkflowError("Rúbrica inválida.")
+    const approve = textField(form, "intent") === "approve"
     const results = (ids as string[]).map((id) => {
+      if (approve) return { id, passed: true, feedback: "" }
       const decision = textField(form, `result-${id}`)
       if (decision !== "pass" && decision !== "changes") throw new WorkflowError("Evaluá todos los criterios.")
-      return { id, passed: decision === "pass", feedback: textField(form, `feedback-${id}`).trim() }
+      return { id, passed: decision === "pass", feedback: "" }
     })
-    const status = await reviewWork(userId, textField(form, "submissionId"), results, textField(form, "feedback"))
-    return { message: `Corrección guardada: ${statusLabels[status]}.` }
+    const status = await reviewWork(userId, textField(form, "submissionId"), results, textField(form, "feedback"), approve ? "approve" : "changes")
+    return { message: status === "APPROVED" ? "Entrega aprobada." : "Pedido de cambios enviado al alumno." }
   })
 }
 

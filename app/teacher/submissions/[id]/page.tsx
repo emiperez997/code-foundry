@@ -3,14 +3,12 @@ import { notFound } from "next/navigation"
 import { requireUser } from "@/lib/auth/permissions"
 import { prisma } from "@/lib/prisma"
 import { rubric, statusLabels, type CriterionResult } from "@/lib/evaluation/rubric"
-import { claimSubmission, releaseSubmission, reviewSubmission } from "@/lib/actions/evaluation"
+import { claimSubmission, releaseSubmission } from "@/lib/actions/evaluation"
+import { ReviewForm } from "@/components/review-form"
 import { WorkflowForm } from "@/components/workflow-form"
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 
 export const metadata = { title: "Revisar entrega" }
 
@@ -40,15 +38,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ id: str
     {submission.status === "SUBMITTED" && <WorkflowForm action={claimSubmission} label="Tomar entrega" reloadOnSuccess><input type="hidden" name="submissionId" value={submission.id} /></WorkflowForm>}
     {submission.status === "IN_REVIEW" && submission.reviewerId !== user.id && <p role="status">Esta entrega está siendo revisada por otro profesor.</p>}
     <Card><CardHeader><CardTitle>Evaluación por criterios</CardTitle></CardHeader><CardContent>
-    {submission.status === "IN_REVIEW" && submission.reviewerId === user.id ? <WorkflowForm action={reviewSubmission} label="Guardar corrección" reloadOnSuccess>
-      <input type="hidden" name="submissionId" value={submission.id} /><input type="hidden" name="criterionIds" value={JSON.stringify(criteria.map((criterion) => criterion.id))} />
-      {criteria.map((criterion) => <div key={criterion.id} className="space-y-3 border-b pb-4"><h2 className="font-semibold">{criterion.label} {criterion.required ? "(obligatorio)" : "(opcional)"}</h2><p className="text-sm text-muted-foreground">{criterion.expected}</p>
-        <Label htmlFor={`result-${criterion.id}`}>Resultado</Label><NativeSelect id={`result-${criterion.id}`} name={`result-${criterion.id}`} required defaultValue=""><NativeSelectOption value="" disabled>Seleccioná un resultado</NativeSelectOption><NativeSelectOption value="pass">Cumple</NativeSelectOption><NativeSelectOption value="changes">Requiere cambios</NativeSelectOption></NativeSelect>
-        <Label htmlFor={`feedback-${criterion.id}`}>Devolución (obligatoria si requiere cambios)</Label><Textarea id={`feedback-${criterion.id}`} name={`feedback-${criterion.id}`} maxLength={5000} />
-      </div>)}
-      <div className="space-y-2"><Label htmlFor="feedback">Devolución general</Label><Textarea id="feedback" name="feedback" maxLength={10000} /></div>
-      <p className="text-sm text-muted-foreground">Se aprobará cuando todos los criterios obligatorios cumplan. La corrección final se conserva en el historial.</p>
-    </WorkflowForm> : <ol className="space-y-4">{criteria.map((criterion) => {
+    {submission.status === "IN_REVIEW" && submission.reviewerId === user.id ? <ReviewForm submissionId={submission.id} criteria={criteria} /> : <ol className="space-y-4">{criteria.map((criterion) => {
       const result = results.find((item) => item.id === criterion.id)
       return <li key={criterion.id}><h2 className="font-medium">{criterion.label}: {result ? result.passed ? "Cumple" : "Requiere cambios" : "Sin evaluar"}</h2><p className="text-sm text-muted-foreground">{criterion.expected}</p>{result?.feedback && <p className="whitespace-pre-wrap text-sm">{result.feedback}</p>}</li>
     })}</ol>}

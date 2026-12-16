@@ -55,10 +55,21 @@ async function review(page: Page, attempt: number, passed: boolean) {
   expect(claimed.status).toBe("IN_REVIEW")
   expect(claimed.reviewerId).toBe(teacher)
   await expect(page.getByLabel("Resultado", { exact: true })).toBeVisible({ timeout: 15000 })
-  await page.getByLabel("Resultado", { exact: true }).selectOption(passed ? "pass" : "changes")
-  if (!passed) await page.getByLabel("Devolución (obligatoria si requiere cambios)").fill("Falta proteger el recurso privado")
-  await page.getByLabel("Devolución general", { exact: true }).fill(passed ? "Aprobado" : "Corregir autorización")
-  await page.getByRole("button", { name: "Guardar corrección", exact: true }).click()
+  if (passed) {
+    await page.getByRole("button", { name: "Aprobar todo", exact: true }).click()
+    const confirm = page.getByRole("dialog", { name: "¿Aprobar esta entrega?" })
+    await expect(confirm).toBeVisible()
+    await confirm.getByRole("button", { name: "Sí, aprobar", exact: true }).click()
+    const comment = page.getByRole("dialog", { name: "Comentario final" })
+    await comment.getByLabel("Comentario final (opcional)").fill("Aprobado")
+    await comment.getByRole("button", { name: "Aprobar entrega", exact: true }).click()
+  } else {
+    await page.getByLabel("Resultado", { exact: true }).selectOption("changes")
+    await page.getByRole("button", { name: "Pedir cambios", exact: true }).click()
+    await expect(page.getByText("Para pedir cambios escribí un comentario general", { exact: false })).toBeVisible()
+    await page.getByLabel("Comentario general (obligatorio al pedir cambios)").fill("Corregir autorización")
+    await page.getByRole("button", { name: "Pedir cambios", exact: true }).click()
+  }
   await expect(page.getByText(passed ? "Aprobada" : "Cambios solicitados", { exact: true })).toBeVisible()
 }
 
@@ -81,6 +92,7 @@ test("student, teacher and admin complete the manual evaluation workflow", async
   await expect(page.getByText("Intentos anteriores", { exact: true })).toBeVisible()
   await login(page, "student", `/assignments/${assignmentId}`)
   await expect(page.getByText("¡Muy bien! Esta entrega está aprobada.", { exact: true })).toBeVisible()
+  await expect(page.getByText("Aprobado", { exact: true }).first()).toBeVisible()
   await expect(page.getByText("Aprobada ✓", { exact: true }).first()).toBeVisible()
   await expect(page.getByRole("button", { name: "Reenviar", exact: true })).toHaveCount(0)
   await expect(page.getByText("Intento 1 · Versión 1", { exact: true })).toBeVisible()
