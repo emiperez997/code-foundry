@@ -33,7 +33,7 @@ function SubmitButton({ isCompleted }: { isCompleted: boolean }) {
         {pending ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
         ) : (
-          <CheckCircle2 className="mr-2 h-4 w-4 text-emerald-700" />
+          <CheckCircle2 className="mr-2 h-4 w-4 text-success" />
         )}
         {pending ? "Actualizando" : "Marcar pendiente"}
       </Button>
@@ -49,7 +49,7 @@ function SubmitButton({ isCompleted }: { isCompleted: boolean }) {
       {pending ? (
         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       ) : (
-        <Circle className="mr-2 h-4 w-4 text-emerald-700" />
+        <Circle className="mr-2 h-4 w-4 text-success" />
       )}
       {pending ? "Guardando" : "Marcar completado"}
     </Button>

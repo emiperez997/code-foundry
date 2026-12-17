@@ -106,11 +106,11 @@ export default async function CourseDetailPage({ params }: Props) {
                 <Link
                   href={`/courses/${course.slug}/modules/${mod.order}`}
                   className={`group flex items-start gap-4 rounded-lg border p-4 transition-colors hover:bg-muted/50 ${
-                    isCompleted ? "border-emerald-200 bg-emerald-50/40" : ""
+                    isCompleted ? "border-success/30 bg-success-soft/40" : ""
                   }`}
                 >
                   {isCompleted ? (
-                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-success text-success-foreground">
                       <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                     </span>
                   ) : (
@@ -124,7 +124,7 @@ export default async function CourseDetailPage({ params }: Props) {
                       {isCompleted ? (
                         <Badge
                           variant="outline"
-                          className="text-xs text-emerald-800"
+                          className="text-xs text-success"
                         >
                           Leído
                         </Badge>

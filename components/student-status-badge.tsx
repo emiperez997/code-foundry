@@ -3,10 +3,10 @@ import { Badge } from "@/components/ui/badge"
 import { studentStatusLabels } from "@/lib/evaluation/rubric"
 
 const styles: Record<SubmissionStatus, string> = {
-  APPROVED: "border-transparent bg-green-600 text-white hover:bg-green-600/90",
-  CHANGES_REQUESTED: "border-transparent bg-amber-100 text-amber-900 hover:bg-amber-100",
-  SUBMITTED: "border-transparent bg-secondary text-secondary-foreground",
-  IN_REVIEW: "border-transparent bg-secondary text-secondary-foreground",
+  APPROVED: "border-transparent bg-success text-success-foreground hover:bg-success",
+  CHANGES_REQUESTED: "border-transparent bg-destructive-soft text-destructive-soft-foreground hover:bg-destructive-soft",
+  SUBMITTED: "border-transparent bg-warning-soft text-warning-soft-foreground hover:bg-warning-soft",
+  IN_REVIEW: "border-transparent bg-warning-soft text-warning-soft-foreground hover:bg-warning-soft",
 }
 
 export function StudentStatusBadge({ status, className = "" }: { status: SubmissionStatus; className?: string }) {
