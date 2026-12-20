@@ -17,6 +17,7 @@ corrige en su propia rama y PR desde `main`. Al cerrarlo se marca con el PR.
 | M05 | ux   | P2        | `feat/estilo-certificado`  | Mejorar el estilo del PDF del certificado (tipografía serif en el título, marco, sello con color de acento, firma, código de verificación). Hacerlo junto con M04. QR post-MVP. | Pendiente |
 | M06 | feat | P3        | `feat/modo-oscuro`         | Las variables `.dark` existen pero no hay selector de tema. Agregar toggle (después de M04, derivado de la nueva paleta).                                                                                        | Pendiente |
 | M07 | docs | P3        | `docs/etiqueta-version`    | Etiquetar `v0.1.0-beta` al terminar el smoke test (requiere aprobación).                                                                                                                                         | Pendiente |
+| M08 | feat | P3        | `feat/rol-unico`           | Post-beta: un solo rol por cuenta (alumno o profesor) más administrador aparte, en vez de roles combinables. Implica cambiar modelo, permisos, panel de admin y E2E. Hoy un usuario puede tener varios roles. | Pospuesto |
 
 ## Detectados durante el smoke test
 
